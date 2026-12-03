@@ -27,6 +27,9 @@ async function main() {
       tags: ['link-api', 'proxies'],
       variables: {
         link_api_url: 'http://localhost:3001',
+        // LSports tenant — already exists in DB. link-api scopes proxy deletes by
+        // x-tenant-id and returns 400 without it.
+        tenant_id: '96626a4f-5789-43eb-bf99-51a76f14cd5d',
       },
     },
   });
@@ -89,7 +92,7 @@ async function main() {
       action: 'delete',
       config: {
         url: `${BASE}/proxies/ipPrefix`,
-        headers: {},
+        headers: { 'x-tenant-id': '{{variables.tenant_id}}' },
         query: { ipPrefix: '255.255.255' },
       },
       expect: { statusCode: 200 },
@@ -106,7 +109,7 @@ async function main() {
       action: 'delete',
       config: {
         url: `${BASE}/proxies/source`,
-        headers: {},
+        headers: { 'x-tenant-id': '{{variables.tenant_id}}' },
         query: { name: '__validation_probe__' },
       },
       expect: { statusCode: 200 },
@@ -123,7 +126,10 @@ async function main() {
       action: 'delete',
       config: {
         url: `${BASE}/proxies/deleteBulk`,
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          'x-tenant-id': '{{variables.tenant_id}}',
+        },
         body: { proxyIds: ['999.999.999.999:99999'] },
       },
       expect: { statusCode: 200 },
