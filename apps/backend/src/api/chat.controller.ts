@@ -124,14 +124,14 @@ Targets  (prefix /api/v1/targets)
   POST   /targets/resolve        body:{ domain, countries[], tenantId? }
 
 Proxies  (prefix /api/v1/proxies)
-  GET    /proxies               query:{ pageSize?,page?,source[]?,ipPrefix?,providerId[]?,tenantId? }
+  GET    /proxies               query:{ id?, tenantId? }  with id: tenant required (tenantId or header x-tenant-id); no id → empty page
   GET    /proxies/proxies       same query + header x-lsports-user-tenant-id(optional)
   POST   /proxies/bulk          body:{ tenantId, proxies[]{protocol,host,port,username?,password?,country?}, source OR providerId }
-  PATCH  /proxies/bulk          body:{ proxyIds[](max500), source?,providerId?,userEmail? }
-  DELETE /proxies/ipPrefix      query:{ ipPrefix(req) }
-  DELETE /proxies/source        query:{ name(req), subsource? }
-  DELETE /proxies/deleteBulk    body:{ proxyIds[]?,source[]?,userEmail? }
-  POST   /proxies/re-enrichment/manual  body:{ proxyIds[]?,source[]?,subSource[]? }
+  PATCH  /proxies/bulk          body:{ proxyIds[](max500), source?,providerId?,userEmail?,tenantId? }  tenant: tenantId or header x-tenant-id(req)
+  DELETE /proxies/ipPrefix      header: x-tenant-id(req)  query:{ ipPrefix(req) }
+  DELETE /proxies/source        header: x-tenant-id(req)  query:{ name(req), subsource? }
+  DELETE /proxies/deleteBulk    body:{ proxyIds[]?,source[]?,userEmail?,tenantId? }  tenant: tenantId or header x-tenant-id(req)
+  POST   /proxies/re-enrichment/manual  body:{ proxyIds[]?,source[]?,subSource[]?,tenantId? }  tenant: tenantId or header x-tenant-id(req)
 
 Providers  (prefix /api/v1/providers)
   GET    /providers             → { id, name, listCount, proxyCount }[]

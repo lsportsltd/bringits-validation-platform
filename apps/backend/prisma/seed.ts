@@ -32,7 +32,10 @@ async function main() {
       action: 'get',
       config: {
         url: '{{env.link_api_url}}/proxies',
-        headers: { 'x-correlation-id': '{{correlation_id}}' },
+        headers: {
+          'x-correlation-id': '{{correlation_id}}',
+          'x-tenant-id': '{{variables.tenant_id}}',
+        },
         query: { id: '{{variables.proxy_id}}' },
       },
       expect: { statusCode: 200 },
@@ -88,7 +91,10 @@ async function main() {
       action: 'delete',
       config: {
         url: '{{env.link_api_url}}/proxies/deleteBulk',
-        headers: { 'x-correlation-id': '{{correlation_id}}' },
+        headers: {
+          'x-correlation-id': '{{correlation_id}}',
+          'x-tenant-id': '{{variables.tenant_id}}',
+        },
         body: { ids: '{{variables.proxy_ids}}' },
       },
       expect: { statusCode: 200 },
@@ -106,7 +112,10 @@ async function main() {
       action: 'delete',
       config: {
         url: '{{env.link_api_url}}/proxies/source',
-        headers: { 'x-correlation-id': '{{correlation_id}}' },
+        headers: {
+          'x-correlation-id': '{{correlation_id}}',
+          'x-tenant-id': '{{variables.tenant_id}}',
+        },
         query: { source: '{{variables.source}}' },
       },
       expect: { statusCode: 200 },
@@ -124,7 +133,10 @@ async function main() {
       action: 'delete',
       config: {
         url: '{{env.link_api_url}}/proxies/ipPrefix',
-        headers: { 'x-correlation-id': '{{correlation_id}}' },
+        headers: {
+          'x-correlation-id': '{{correlation_id}}',
+          'x-tenant-id': '{{variables.tenant_id}}',
+        },
         query: { ipPrefix: '{{variables.ip_prefix}}' },
       },
       expect: { statusCode: 200 },
@@ -142,7 +154,10 @@ async function main() {
       action: 'post',
       config: {
         url: '{{env.link_api_url}}/proxies/re-enrichment/manual',
-        headers: { 'x-correlation-id': '{{correlation_id}}' },
+        headers: {
+          'x-correlation-id': '{{correlation_id}}',
+          'x-tenant-id': '{{variables.tenant_id}}',
+        },
         body: { proxyIds: '{{variables.proxy_ids}}' },
       },
       expect: { statusCode: 201 },
