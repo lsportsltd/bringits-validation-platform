@@ -170,13 +170,17 @@ async function main() {
     data: {
       id: 'link-api-update-proxies-bulk',
       name: 'update_proxies_bulk',
-      description: 'PATCH /proxies/bulk — update fields on multiple proxies',
+      description: 'PATCH /proxies/bulk — move a proxy to another provider',
       type: 'http',
       action: 'patch',
       config: {
         url: '{{env.link_api_url}}/proxies/bulk',
-        headers: { 'x-correlation-id': '{{correlation_id}}' },
-        body: { ids: '{{variables.proxy_ids}}', fields: '{{variables.fields}}' },
+        headers: {
+          'x-correlation-id': '{{correlation_id}}',
+          'x-tenant-id': '{{variables.tenant_id}}',
+        },
+        // Interpolation stringifies values, so the array holds one placeholder.
+        body: { proxyIds: ['{{variables.proxy_id}}'], providerId: '{{variables.provider_id}}' },
       },
       expect: { statusCode: 200 },
       timeoutSeconds: 15,
