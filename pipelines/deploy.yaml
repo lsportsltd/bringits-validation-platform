@@ -29,9 +29,9 @@ stages:
     parameters:
       serviceName: bringits-validation-platform
       group: data
-      team: link
-      domain: link
-      product: bringits
+      team: unblocker
+      domain: unblocker
+      product: unblocker
       dockerUT: 'false'
       cloud: gcp
       multiArchBuild: 'false'
