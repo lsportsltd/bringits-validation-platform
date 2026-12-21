@@ -200,7 +200,6 @@ Proxy Targets v2  (prefix /api/v2)
   GET  /api/health
   GET  /api/health/readiness   (Redis + BullMQ + Kafka checks)
   POST /api/sandbox            body:{ id, projectId, stepId, tenantId?, ttl?, commands?, local_variables? }
-  POST /api/sandbox/evaluate   body:{ input, contentDecision }
   POST /api/sandbox/evaluate-expression  body:{ expression, context? }
 
 ## Redis sorted-set CDC verification pattern
