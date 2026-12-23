@@ -1,0 +1,16 @@
+# BEGIN PLATFORM-BEE MANAGED CODEOWNERS
+# Reconciled by GitHub SSA. Do not edit this block.
+* @lsportsltd/bringits @lsportsltd/bringits-leads
+# END PLATFORM-BEE MANAGED CODEOWNERS
+
+# BEGIN PLATFORM-BEE MANAGED WORKFLOWS
+.github/workflows/** @lsportsltd/devops
+.github/workflows/ci.yml @lsportsltd/bringits-leads
+.github/workflows/ci.yaml @lsportsltd/bringits-leads
+.github/workflows/ci.*.yml @lsportsltd/bringits-leads
+.github/workflows/ci.*.yaml @lsportsltd/bringits-leads
+.github/workflows/cd.yml @lsportsltd/bringits-leads
+.github/workflows/cd.yaml @lsportsltd/bringits-leads
+.github/workflows/cd.*.yml @lsportsltd/bringits-leads
+.github/workflows/cd.*.yaml @lsportsltd/bringits-leads
+# END PLATFORM-BEE MANAGED WORKFLOWS
