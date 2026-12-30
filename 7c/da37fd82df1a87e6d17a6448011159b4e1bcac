@@ -1,0 +1,21 @@
+apps/backend/prisma/seed-full-integration-flow.ts
+  s_ac10e4f8f10b1a::t_b2f4fee27e1ff3 155,203,211,217,222,242,253,275-279
+README.md
+  s_ac10e4f8f10b1a::t_85ef5457c4df3e 38,49
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.15",
+  "base_commit_sha": "7cda37fd82df1a87e6d17a6448011159b4e1bcac",
+  "prompts": {},
+  "sessions": {
+    "s_ac10e4f8f10b1a": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "87513a52-5ec2-489d-ad23-8fcfde4ada92",
+        "model": "unknown"
+      },
+      "human_author": "Ofek Elgozi <ofeke209@gmail.com>"
+    }
+  }
+}
