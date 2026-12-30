@@ -1,0 +1,37 @@
+README.md
+  s_7a8415a09621d1::t_40ee194a9f93ef 38
+apps/backend/prisma/seed-cdc-target-v2-flow.ts
+  s_ac10e4f8f10b1a::t_03d30bfab1afd5 63,102
+apps/backend/prisma/seed-full-integration-flow.ts
+  s_ac10e4f8f10b1a::t_1040c75ccb66c3 12-22,32-33,104,108,120,122,130-131,138-139,166-170,175,177,179,191,195-196,202,204,206-207,215,220-221,237-239,255-257,259-260,286
+apps/backend/prisma/seed-target-delete-redis-flow.ts
+  s_ac10e4f8f10b1a::t_b84e88b673962f 69,114
+apps/backend/prisma/seed-target-flow.ts
+  s_ac10e4f8f10b1a::t_04fdc0886893b3 42,51
+apps/backend/prisma/seed-unblocker-flow.ts
+  s_ac10e4f8f10b1a::t_34fb8b348d0c3a 68,124
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.15",
+  "base_commit_sha": "4bf5f7123ae3c4e1488ae84bde48431d476410c0",
+  "prompts": {},
+  "sessions": {
+    "s_7a8415a09621d1": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "e336c573-d62d-4c06-b5d8-2e1482ba5566",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Ofek Elgozi <ofeke209@gmail.com>"
+    },
+    "s_ac10e4f8f10b1a": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "87513a52-5ec2-489d-ad23-8fcfde4ada92",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Ofek Elgozi <ofeke209@gmail.com>"
+    }
+  }
+}
