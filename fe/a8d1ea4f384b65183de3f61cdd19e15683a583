@@ -1,0 +1,19 @@
+README.md
+  s_ac10e4f8f10b1a::t_cbd39ca7e97b15 49-50
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.15",
+  "base_commit_sha": "fea8d1ea4f384b65183de3f61cdd19e15683a583",
+  "prompts": {},
+  "sessions": {
+    "s_ac10e4f8f10b1a": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "87513a52-5ec2-489d-ad23-8fcfde4ada92",
+        "model": "unknown"
+      },
+      "human_author": "Ofek Elgozi <ofeke209@gmail.com>"
+    }
+  }
+}
