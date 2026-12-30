@@ -1,0 +1,25 @@
+README.md
+  s_7a8415a09621d1::t_40ee194a9f93ef 38
+apps/backend/prisma/seed-full-integration-flow.ts
+  s_7a8415a09621d1::t_9c2738c25888cf 133,139,145,151,194,202,208,213,233,265-272
+apps/backend/prisma/seed.ts
+  s_7a8415a09621d1::t_066447b8d5f4eb 767
+apps/backend/src/api/chat.controller.ts
+  s_7a8415a09621d1::t_3606ee924c5156 149-152
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.15",
+  "base_commit_sha": "87211392d7a65b2c26bb541d2916739b093defed",
+  "prompts": {},
+  "sessions": {
+    "s_7a8415a09621d1": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "e336c573-d62d-4c06-b5d8-2e1482ba5566",
+        "model": "unknown"
+      },
+      "human_author": "Ofek Elgozi <ofeke209@gmail.com>"
+    }
+  }
+}
