@@ -642,79 +642,6 @@ async function main() {
     },
   });
 
-  // ── link-api: Target Fingerprint ───────────────────────────────────────────
-
-  await prisma.commandTemplate.create({
-    data: {
-      id: 'link-api-create-fingerprint',
-      name: 'create_target_fingerprint',
-      description: 'POST /target-fingerprint — create a fingerprint for a target',
-      type: 'http',
-      action: 'post',
-      config: {
-        url: '{{env.link_api_url}}/target-fingerprint',
-        headers: { 'x-correlation-id': '{{correlation_id}}' },
-        body: { targetId: '{{variables.target_id}}', fingerprint: '{{variables.fingerprint}}' },
-      },
-      expect: { statusCode: 201 },
-      timeoutSeconds: 10,
-      tags: ['link-api', 'fingerprint'],
-    },
-  });
-
-  await prisma.commandTemplate.create({
-    data: {
-      id: 'link-api-get-fingerprint',
-      name: 'get_target_fingerprint',
-      description: 'GET /target-fingerprint — read fingerprints',
-      type: 'http',
-      action: 'get',
-      config: {
-        url: '{{env.link_api_url}}/target-fingerprint',
-        headers: { 'x-correlation-id': '{{correlation_id}}' },
-        query: { targetId: '{{variables.target_id}}' },
-      },
-      expect: { statusCode: 200 },
-      timeoutSeconds: 10,
-      tags: ['link-api', 'fingerprint'],
-    },
-  });
-
-  await prisma.commandTemplate.create({
-    data: {
-      id: 'link-api-update-fingerprint',
-      name: 'update_target_fingerprint',
-      description: 'PATCH /target-fingerprint/:targetId/:fingerprintId — update fingerprint',
-      type: 'http',
-      action: 'patch',
-      config: {
-        url: '{{env.link_api_url}}/target-fingerprint/{{variables.target_id}}/{{variables.fingerprint_id}}',
-        headers: { 'x-correlation-id': '{{correlation_id}}' },
-        body: '{{variables.fingerprint_fields}}',
-      },
-      expect: { statusCode: 200 },
-      timeoutSeconds: 10,
-      tags: ['link-api', 'fingerprint'],
-    },
-  });
-
-  await prisma.commandTemplate.create({
-    data: {
-      id: 'link-api-delete-fingerprint',
-      name: 'delete_target_fingerprint',
-      description: 'DELETE /target-fingerprint/:targetId/:fingerprintId — delete fingerprint',
-      type: 'http',
-      action: 'delete',
-      config: {
-        url: '{{env.link_api_url}}/target-fingerprint/{{variables.target_id}}/{{variables.fingerprint_id}}',
-        headers: { 'x-correlation-id': '{{correlation_id}}' },
-      },
-      expect: { statusCode: 200 },
-      timeoutSeconds: 10,
-      tags: ['link-api', 'fingerprint'],
-    },
-  });
-
   // ── link-api: BullMQ ───────────────────────────────────────────────────────
 
   await prisma.commandTemplate.create({
@@ -837,7 +764,7 @@ async function main() {
   console.log(`✓ Seeded ${count} command templates.`);
   console.log('');
   console.log('Services covered:');
-  console.log('  link-api        — health, proxies (8), targets (11), proxy-targets (4), providers (6), tenants (4), fingerprint (4), bullmq (2)');
+  console.log('  link-api        — health, proxies (8), targets (11), proxy-targets (4), providers (6), tenants (4), bullmq (2)');
   console.log('  link-enrichment — health, debug/enrich-proxy');
   console.log('  link-synchronizer — health, readiness, debug/cdc');
 }

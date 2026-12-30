@@ -35,7 +35,7 @@ npm run dev
 
 | Flow | Steps | Description |
 |------|-------|-------------|
-| Link Platform — Full Integration | 46 | All services, CDC, Redis, cleanup |
+| Link Platform — Full Integration | 43 | All services, CDC, Redis, cleanup |
 | Proxy Bulk Ingest | 7 | BullMQ → enrichment → Postgres |
 | Unblocker – Proxy Request Lifecycle | 11 | New domain → CDC → Redis pool |
 | Target Delete – Redis Cleanup | 14 | CDC delete → Redis key eviction |
