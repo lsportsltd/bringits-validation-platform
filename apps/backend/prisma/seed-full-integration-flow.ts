@@ -92,7 +92,6 @@ async function main() {
     http(i++, 'health_link_sync',       'get', '{{variables.link_sync_url}}/health',       { soft: true }),
     http(i++, 'health_link_sync_ready', 'get', '{{variables.link_sync_url}}/health/readiness', { soft: true }),
     http(i++, 'health_link_enrich',     'get', '{{variables.link_enrich_url}}/health',     { soft: true }),
-    http(i++, 'health_link_monitoring', 'get', '{{variables.link_monitoring_url}}/api/health', { soft: true }),
     http(i++, 'health_link_results',    'get', '{{variables.link_results_url}}/api/health', { soft: true }),
     http(i++, 'health_data_tunnel',     'get', '{{variables.data_tunnel_url}}/health',     { soft: true }),
     http(i++, 'health_black_widow',     'get', '{{variables.black_widow_url}}/api/health', { soft: true }),
@@ -153,13 +152,7 @@ async function main() {
     http(i++, 'bullmq_waiting_jobs', 'get', '{{variables.link_api_url}}/api/v1/bullMQ/getWaitingJobs', {}),
 
     // ════════════════════════════════════════════════════════════════════════
-    // SECTION 6 — Monitoring
-    // ════════════════════════════════════════════════════════════════════════
-    http(i++, 'monitoring_data',         'get', '{{variables.link_monitoring_url}}/api/monitoring/data',         { soft: true }),
-    http(i++, 'monitoring_ingest_queue', 'get', '{{variables.link_monitoring_url}}/api/monitoring/ingest-queue', { soft: true }),
-
-    // ════════════════════════════════════════════════════════════════════════
-    // SECTION 7 — CDC Simulation + Redis sorted-set verification
+    // SECTION 6 — CDC Simulation + Redis sorted-set verification
     // Each CDC op: simulate → wait briefly (inline in timeout) → verify Redis
     // ════════════════════════════════════════════════════════════════════════
 
@@ -207,7 +200,7 @@ async function main() {
       { expect: { maxCount: 0 }, soft: true }),
 
     // ════════════════════════════════════════════════════════════════════════
-    // SECTION 8 — Link-enrichment
+    // SECTION 7 — Link-enrichment
     // ════════════════════════════════════════════════════════════════════════
     http(i++, 'enrich_validate_proxies', 'post', '{{variables.link_enrich_url}}/validation/proxies',
       { headers: { 'Content-Type': 'application/json' },
@@ -215,18 +208,18 @@ async function main() {
         expect: { statusCode: 201 }, soft: true }),
 
     // ════════════════════════════════════════════════════════════════════════
-    // SECTION 9 — Data-link-tunnel (Rust, port 8080)
+    // SECTION 8 — Data-link-tunnel (Rust, port 8080)
     // ════════════════════════════════════════════════════════════════════════
     http(i++, 'data_tunnel_unknown_session', 'get', '{{variables.data_tunnel_url}}/api/proxy?sessionId=integration-test-session',
       { expect: { statusCode: 404 }, soft: true }),
 
     // ════════════════════════════════════════════════════════════════════════
-    // SECTION 10 — Black-widow scraper (HTTP app, port 3005)
+    // SECTION 9 — Black-widow API (port 3000)
     // ════════════════════════════════════════════════════════════════════════
     http(i++, 'black_widow_readiness', 'get', '{{variables.black_widow_url}}/api/health/readiness', { soft: true }),
 
     // ════════════════════════════════════════════════════════════════════════
-    // SECTION 11 — CLEANUP (all continueOnFailure — leave no traces)
+    // SECTION 10 — CLEANUP (all continueOnFailure — leave no traces)
     // ════════════════════════════════════════════════════════════════════════
     http(i++, 'delete_target_v1', 'delete',
       '{{variables.link_api_url}}/api/v1/targets/{{outputs.create_target_v1.responseBody.id}}',
@@ -246,7 +239,7 @@ async function main() {
       name: FLOW_NAME,
       description:
         'Full end-to-end integration across ALL link-* services. ' +
-        'Covers every controller: tenants, targets, providers, proxies, bullmq, monitoring, ' +
+        'Covers every controller: tenants, targets, providers, proxies, bullmq, ' +
         'CDC (create/update/delete) with Redis sorted-set verification, enrichment, data-tunnel, black-widow. ' +
         'All created records are deleted at the end — no traces left.',
       env: 'local',
@@ -255,10 +248,9 @@ async function main() {
         link_api_url:        'http://link-api:3000',
         link_sync_url:       'http://link-synchronizer:3000/api',
         link_enrich_url:     'http://link-enrichment:3000/api',
-        link_monitoring_url: 'http://localhost:3010',
         link_results_url:    'http://link-results:3000',
         data_tunnel_url:     'http://data-link-tunnel:8080',
-        black_widow_url:     'http://localhost:3005',
+        black_widow_url:     'http://black-widow-api:3000',
         target_domain:       TEST_TARGET_DOMAIN,
       },
       commands: {
@@ -280,12 +272,11 @@ async function main() {
     create_target_v1: '3 — Target CRUD',
     get_proxies: '4 — Proxies (read)',
     bullmq_active_jobs: '5 — BullMQ',
-    monitoring_data: '6 — Monitoring',
-    cdc_target_create: '7 — CDC + Redis',
-    enrich_validate_proxies: '8 — Enrichment',
-    data_tunnel_unknown_session: '9 — Data Tunnel',
-    black_widow_readiness: '10 — Black Widow',
-    delete_target_v1: '11 — CLEANUP',
+    cdc_target_create: '6 — CDC + Redis',
+    enrich_validate_proxies: '7 — Enrichment',
+    data_tunnel_unknown_session: '8 — Data Tunnel',
+    black_widow_readiness: '9 — Black Widow',
+    delete_target_v1: '10 — CLEANUP',
   };
   cmds.forEach((c) => {
     const section = Object.entries(sections).find(([k]) => c.name.startsWith(k.split('_')[0]) && sections[c.name]);
