@@ -39,7 +39,7 @@ async function main() {
   const TARGET_BODY = {
     name: 'test-target-{{correlation_id}}',
     isActive: true,
-    countries: [],
+    countries: ['US'],
     configurations: { proxyClientConcurrency: true, rotatorType: 'validation' },
     tenantId: '{{variables.tenant_id}}',
     domain: 'validation-{{correlation_id}}.local',
@@ -48,7 +48,7 @@ async function main() {
   const PATCH_BODY = {
     name: 'updated-target-{{correlation_id}}',
     isActive: true,
-    countries: [],
+    countries: ['US'],
     configurations: { proxyClientConcurrency: false, rotatorType: 'validation' },
     domain: 'updated-{{correlation_id}}.local',
   };

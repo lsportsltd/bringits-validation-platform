@@ -66,7 +66,7 @@ async function main() {
       domain: DOMAIN,
       name: TARGET_NAME,
       is_active: true,
-      countries: [],
+      countries: ['US'],
       configurations: configurationsStr,
     });
     if (op === 'c') {
@@ -111,7 +111,7 @@ async function main() {
         body: {
           name: TARGET_NAME,
           isActive: true,
-          countries: [],
+          countries: ['US'],
           configurations: { proxyClientConcurrency: true, rotatorType: 'validation', version: 2 },
           tenantId: TENANT_ID,
           domain: DOMAIN,
