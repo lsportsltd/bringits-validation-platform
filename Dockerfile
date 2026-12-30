@@ -13,7 +13,7 @@ RUN npm ci --workspace=apps/backend --ignore-scripts
 
 # Copy Prisma schema and generate client
 COPY apps/backend/prisma ./apps/backend/prisma
-RUN npx --prefix apps/backend prisma generate
+RUN npm run prisma:generate --workspace=apps/backend
 
 # ── Stage 3: build backend ────────────────────────────────────────────────────
 FROM dependencies AS build
@@ -42,7 +42,6 @@ FROM base AS production
 COPY --from=prod-deps /usr/src/app/node_modules ./node_modules
 COPY --from=prod-deps /usr/src/app/apps/backend/node_modules ./apps/backend/node_modules
 COPY --from=build /usr/src/app/apps/backend/dist ./apps/backend/dist
-COPY --from=prod-deps /usr/src/app/apps/backend/node_modules/.prisma ./apps/backend/node_modules/.prisma
 COPY apps/backend/prisma ./apps/backend/prisma
 
 # Frontend — Next.js standalone output
@@ -56,4 +55,4 @@ WORKDIR /usr/src/app
 
 USER node
 ENTRYPOINT ["dumb-init", "--"]
-CMD ["node", "apps/backend/dist/main.js"]
+CMD ["node", "apps/backend/dist/src/main.js"]
