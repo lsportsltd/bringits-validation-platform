@@ -4,7 +4,6 @@ import { randomUUID } from 'crypto';
 const prisma = new PrismaClient();
 const FLOW_NAME = 'Link Platform — Full Integration';
 
-const FINGERPRINT_ID = 42;
 const TS = Date.now();
 const TEST_TENANT_NAME  = `__integration_tenant_${TS}`;
 const TEST_PROVIDER_NAME = `__integration_provider_${TS}`;
@@ -131,34 +130,25 @@ async function main() {
       { headers: { 'Content-Type': 'application/json' }, body: {} }),
 
     // ════════════════════════════════════════════════════════════════════════
-    // SECTION 4 — Target Fingerprint
-    // ════════════════════════════════════════════════════════════════════════
-    http(i++, 'create_target_fingerprint', 'post', '{{variables.link_api_url}}/api/v1/target-fingerprint',
-      { headers: { 'Content-Type': 'application/json' },
-        body: { targetId: '{{outputs.create_target_v1.responseBody.id}}', fingerprintId: FINGERPRINT_ID },
-        expect: { statusCode: 201 } }),
-    http(i++, 'get_target_fingerprints', 'get', `{{variables.link_api_url}}/api/v1/target-fingerprint?fingerprintId=${FINGERPRINT_ID}`, {}),
-
-    // ════════════════════════════════════════════════════════════════════════
-    // SECTION 5 — Proxies (read-only)
+    // SECTION 4 — Proxies (read-only)
     // ════════════════════════════════════════════════════════════════════════
     http(i++, 'get_proxies', 'get', '{{variables.link_api_url}}/api/v1/proxies?pageSize=5', {}),
     http(i++, 'get_proxies_paginated', 'get', '{{variables.link_api_url}}/api/v1/proxies/proxies?pageSize=5', {}),
 
     // ════════════════════════════════════════════════════════════════════════
-    // SECTION 6 — BullMQ
+    // SECTION 5 — BullMQ
     // ════════════════════════════════════════════════════════════════════════
     http(i++, 'bullmq_active_jobs',  'get', '{{variables.link_api_url}}/api/v1/bullMQ/getActiveJobs', {}),
     http(i++, 'bullmq_waiting_jobs', 'get', '{{variables.link_api_url}}/api/v1/bullMQ/getWaitingJobs', {}),
 
     // ════════════════════════════════════════════════════════════════════════
-    // SECTION 7 — Monitoring
+    // SECTION 6 — Monitoring
     // ════════════════════════════════════════════════════════════════════════
     http(i++, 'monitoring_data',         'get', '{{variables.link_monitoring_url}}/api/monitoring/data',         { soft: true }),
     http(i++, 'monitoring_ingest_queue', 'get', '{{variables.link_monitoring_url}}/api/monitoring/ingest-queue', { soft: true }),
 
     // ════════════════════════════════════════════════════════════════════════
-    // SECTION 8 — CDC Simulation + Redis sorted-set verification
+    // SECTION 7 — CDC Simulation + Redis sorted-set verification
     // Each CDC op: simulate → wait briefly (inline in timeout) → verify Redis
     // ════════════════════════════════════════════════════════════════════════
 
@@ -201,7 +191,7 @@ async function main() {
       { expect: { minKeys: 0 }, soft: true }),
 
     // ════════════════════════════════════════════════════════════════════════
-    // SECTION 9 — Link-enrichment
+    // SECTION 8 — Link-enrichment
     // ════════════════════════════════════════════════════════════════════════
     http(i++, 'enrich_validate_proxies', 'post', '{{variables.link_enrich_url}}/validation/proxies',
       { headers: { 'Content-Type': 'application/json' },
@@ -209,23 +199,19 @@ async function main() {
         soft: true }),
 
     // ════════════════════════════════════════════════════════════════════════
-    // SECTION 10 — Data-link-tunnel (Rust, port 8080)
+    // SECTION 9 — Data-link-tunnel (Rust, port 8080)
     // ════════════════════════════════════════════════════════════════════════
     http(i++, 'data_tunnel_get_proxy', 'get', '{{variables.data_tunnel_url}}/api/proxy?sessionId=integration-test-session',
       { soft: true }),
 
     // ════════════════════════════════════════════════════════════════════════
-    // SECTION 11 — Black-widow scraper (HTTP app, port 3005)
+    // SECTION 10 — Black-widow scraper (HTTP app, port 3005)
     // ════════════════════════════════════════════════════════════════════════
     http(i++, 'black_widow_readiness', 'get', '{{variables.black_widow_url}}/api/health/readiness', { soft: true }),
 
     // ════════════════════════════════════════════════════════════════════════
-    // SECTION 12 — CLEANUP (all continueOnFailure — leave no traces)
+    // SECTION 11 — CLEANUP (all continueOnFailure — leave no traces)
     // ════════════════════════════════════════════════════════════════════════
-    http(i++, 'delete_target_fingerprint', 'delete',
-      `{{variables.link_api_url}}/api/v1/target-fingerprint/{{outputs.create_target_v1.responseBody.id}}/${FINGERPRINT_ID}`,
-      { soft: true }),
-
     http(i++, 'delete_target_v1', 'delete',
       '{{variables.link_api_url}}/api/v1/targets/{{outputs.create_target_v1.responseBody.id}}',
       { expect: { statusCode: 200 }, soft: true }),
@@ -244,7 +230,7 @@ async function main() {
       name: FLOW_NAME,
       description:
         'Full end-to-end integration across ALL link-* services. ' +
-        'Covers every controller: tenants, targets, providers, proxies, fingerprints, bullmq, monitoring, ' +
+        'Covers every controller: tenants, targets, providers, proxies, bullmq, monitoring, ' +
         'CDC (create/update/delete) with Redis sorted-set verification, enrichment, data-tunnel, black-widow. ' +
         'All created records are deleted at the end — no traces left.',
       env: 'local',
@@ -276,15 +262,14 @@ async function main() {
     create_tenant: '1 — Tenant CRUD',
     get_all_providers: '2 — Provider CRUD',
     create_target_v1: '3 — Target CRUD',
-    create_target_fingerprint: '4 — Target Fingerprint',
-    get_proxies: '5 — Proxies (read)',
-    bullmq_active_jobs: '6 — BullMQ',
-    monitoring_data: '7 — Monitoring',
-    cdc_target_create: '8 — CDC + Redis',
-    enrich_validate_proxies: '9 — Enrichment',
-    data_tunnel_get_proxy: '10 — Data Tunnel',
-    black_widow_readiness: '11 — Black Widow',
-    delete_target_fingerprint: '12 — CLEANUP',
+    get_proxies: '4 — Proxies (read)',
+    bullmq_active_jobs: '5 — BullMQ',
+    monitoring_data: '6 — Monitoring',
+    cdc_target_create: '7 — CDC + Redis',
+    enrich_validate_proxies: '8 — Enrichment',
+    data_tunnel_get_proxy: '9 — Data Tunnel',
+    black_widow_readiness: '10 — Black Widow',
+    delete_target_v1: '11 — CLEANUP',
   };
   cmds.forEach((c) => {
     const section = Object.entries(sections).find(([k]) => c.name.startsWith(k.split('_')[0]) && sections[c.name]);

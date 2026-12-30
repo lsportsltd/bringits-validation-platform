@@ -145,17 +145,11 @@ BullMQ  (prefix /api/v1/bullMQ)
   GET    /bullMQ/getActiveJobs
   GET    /bullMQ/getWaitingJobs
 
-Target Fingerprint  (prefix /api/v1/target-fingerprint)
-  POST   /target-fingerprint          body:{ targetId(UUID), fingerprintId(number) }
-  GET    /target-fingerprint          query:{ targetId?, fingerprintId? }
-  PATCH  /target-fingerprint/:targetId/:fingerprintId
-  DELETE /target-fingerprint/:targetId/:fingerprintId
-
 Proxy Targets v1  (prefix /api/v1/proxyTargets)
-  GET    /proxyTargets/valid          query:{ targetId(req), fingerprintId? }
-  GET    /proxyTargets/validations/:targetId  query:{ fingerprintId?, limit? }
-  POST   /proxyTargets/burn           body:{ proxyId, targetId, fingerprintId? }
-  POST   /proxyTargets/unassign       body:{ proxyId, targetId, fingerprintId? }
+  GET    /proxyTargets/valid          query:{ targetId(req) }
+  GET    /proxyTargets/validations/:targetId  query:{ limit? }
+  POST   /proxyTargets/burn           body:{ proxyId, targetId }
+  POST   /proxyTargets/unassign       body:{ proxyId, targetId }
 
 Proxy Targets v2  (prefix /api/v2)
   GET    /proxyTargets/valid          query:{ tenantId(req), domain(req), countryCodes? }
