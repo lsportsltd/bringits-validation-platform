@@ -35,7 +35,7 @@ npm run dev
 
 | Flow | Steps | Description |
 |------|-------|-------------|
-| Link Platform — Full Integration | 43 | All services, CDC, Redis, cleanup |
+| Link Platform — Full Integration | 41 | All services, CDC, Redis, cleanup |
 | Proxy Bulk Ingest | 7 | BullMQ → enrichment → Postgres |
 | Unblocker – Proxy Request Lifecycle | 11 | New domain → CDC → Redis pool |
 | Target Delete – Redis Cleanup | 14 | CDC delete → Redis key eviction |
@@ -45,6 +45,8 @@ npm run dev
 | Link API – Provider CRUD | 8 | Providers + lists |
 | Link API – Proxies | 6 | Read + safe delete operations |
 | Link API – BullMQ Health | 3 | Queue health check |
+
+"Link Platform — Full Integration" needs the backend on the same Docker network as the Link services and black-widow-api, because its default URLs are the service names. Keep `link_api_url` as `http://link-api:3000`: link-api accepts calls without a token only on that host, so a `localhost` URL gets 401. A backend started on the host as in Getting Started can't run this flow with the default URLs.
 
 ## Environment Variables
 

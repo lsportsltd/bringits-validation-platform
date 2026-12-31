@@ -9,6 +9,17 @@ const TEST_TENANT_NAME  = `__integration_tenant_${TS}`;
 const TEST_PROVIDER_NAME = `__integration_provider_${TS}`;
 const TEST_TARGET_DOMAIN = 'integration-test.example.com';
 const TEST_TARGET_NAME   = `__integration_target_${TS}`;
+const TEST_COUNTRIES     = ['US'];
+const TEST_CONFIGURATIONS = { proxyClientConcurrency: true, rotatorType: 'validation', version: 2 };
+const POOL_KEYS_PATTERN  = `*{{outputs.create_tenant.responseBody.id}}:${TEST_TARGET_DOMAIN}}*`;
+
+const ADMIN_HEADERS = {
+  'Content-Type': 'application/json',
+  'x-user-id': 'integration-flow',
+  'x-user-email': 'integration-flow@example.com',
+  'x-user-role': 'unblocker.admin',
+  'x-user-permissions': 'unblocker.edit.admin-tenant',
+};
 
 // Build a CDC value JSON string (must be double-serialised for link-sync)
 const cdcValue = (op: 'c' | 'u' | 'd', afterOverride?: object) => {
@@ -18,8 +29,8 @@ const cdcValue = (op: 'c' | 'u' | 'd', afterOverride?: object) => {
     domain:         TEST_TARGET_DOMAIN,
     name:           TEST_TARGET_NAME,
     is_active:      true,
-    countries:      [],
-    configurations: '[]',
+    countries:      TEST_COUNTRIES,
+    configurations: JSON.stringify(TEST_CONFIGURATIONS),
     ...afterOverride,
   });
   const before = op === 'c' ? 'null' : after;
@@ -81,7 +92,6 @@ async function main() {
     http(i++, 'health_link_sync',       'get', '{{variables.link_sync_url}}/health',       { soft: true }),
     http(i++, 'health_link_sync_ready', 'get', '{{variables.link_sync_url}}/health/readiness', { soft: true }),
     http(i++, 'health_link_enrich',     'get', '{{variables.link_enrich_url}}/health',     { soft: true }),
-    http(i++, 'health_link_monitoring', 'get', '{{variables.link_monitoring_url}}/api/health', { soft: true }),
     http(i++, 'health_link_results',    'get', '{{variables.link_results_url}}/api/health', { soft: true }),
     http(i++, 'health_data_tunnel',     'get', '{{variables.data_tunnel_url}}/health',     { soft: true }),
     http(i++, 'health_black_widow',     'get', '{{variables.black_widow_url}}/api/health', { soft: true }),
@@ -90,11 +100,11 @@ async function main() {
     // SECTION 1 — Tenant CRUD
     // ════════════════════════════════════════════════════════════════════════
     http(i++, 'create_tenant', 'post', '{{variables.link_api_url}}/api/v1/tenants',
-      { headers: { 'Content-Type': 'application/json' }, body: { name: TEST_TENANT_NAME, isActive: true }, expect: { statusCode: 201 } }),
+      { headers: ADMIN_HEADERS, body: { name: TEST_TENANT_NAME, isActive: true }, expect: { statusCode: 201 } }),
     http(i++, 'get_all_tenants', 'get', '{{variables.link_api_url}}/api/v1/tenants', {}),
     http(i++, 'get_tenant_by_id', 'get', '{{variables.link_api_url}}/api/v1/tenants/{{outputs.create_tenant.responseBody.id}}', {}),
     http(i++, 'update_tenant', 'put', '{{variables.link_api_url}}/api/v1/tenants/{{outputs.create_tenant.responseBody.id}}',
-      { headers: { 'Content-Type': 'application/json' }, body: { name: `${TEST_TENANT_NAME}_upd` } }),
+      { headers: ADMIN_HEADERS, body: { name: `${TEST_TENANT_NAME}_upd` } }),
 
     // ════════════════════════════════════════════════════════════════════════
     // SECTION 2 — Provider CRUD
@@ -106,9 +116,9 @@ async function main() {
       { headers: { 'Content-Type': 'application/json' }, body: { name: `${TEST_PROVIDER_NAME}_p` } }),
     http(i++, 'get_provider_lists', 'get', '{{variables.link_api_url}}/api/v1/providers/{{outputs.create_provider.responseBody.id}}/lists', {}),
     http(i++, 'create_provider_list', 'post', '{{variables.link_api_url}}/api/v1/providers/{{outputs.create_provider.responseBody.id}}/lists',
-      { headers: { 'Content-Type': 'application/json' }, body: { name: '__integration_list', model: 'UNLIMITED' }, expect: { statusCode: 201 } }),
+      { headers: ADMIN_HEADERS, body: { name: '__integration_list', model: 'UNLIMITED' }, expect: { statusCode: 201 } }),
     http(i++, 'patch_provider_list', 'patch', '{{variables.link_api_url}}/api/v1/providers/lists/{{outputs.create_provider_list.responseBody.id}}',
-      { headers: { 'Content-Type': 'application/json' }, body: { model: 'PER_GB', price: 0.001, unit: 'GB', amount: 1 } }),
+      { headers: ADMIN_HEADERS, body: { model: 'PER_GB', price: 0.001, unit: 'GB', amount: 1 } }),
 
     // ════════════════════════════════════════════════════════════════════════
     // SECTION 3 — Target CRUD (v1)
@@ -116,16 +126,16 @@ async function main() {
     http(i++, 'create_target_v1', 'post', '{{variables.link_api_url}}/api/v1/targets',
       { headers: { 'Content-Type': 'application/json' },
         body: { tenantId: '{{outputs.create_tenant.responseBody.id}}', domain: TEST_TARGET_DOMAIN,
-                name: TEST_TARGET_NAME, isActive: true, countries: [],
-                configurations: { proxyClientConcurrency: true, rotatorType: 'validation', version: 2 } },
+                name: TEST_TARGET_NAME, isActive: true, countries: TEST_COUNTRIES,
+                configurations: TEST_CONFIGURATIONS },
         expect: { statusCode: 201 }, timeout: 20 }),
     http(i++, 'get_all_targets', 'get', '{{variables.link_api_url}}/api/v1/targets', {}),
     http(i++, 'get_target_by_id', 'get', '{{variables.link_api_url}}/api/v1/targets/{{outputs.create_target_v1.responseBody.id}}', {}),
     http(i++, 'get_targets_by_tenant', 'get', '{{variables.link_api_url}}/api/v1/targets/tenant/{{outputs.create_tenant.responseBody.id}}', {}),
     http(i++, 'patch_target', 'patch', '{{variables.link_api_url}}/api/v1/targets/{{outputs.create_target_v1.responseBody.id}}',
       { headers: { 'Content-Type': 'application/json', 'x-lsports-user-tenant-id': '{{outputs.create_tenant.responseBody.id}}' },
-        body: { name: `${TEST_TARGET_NAME}_p`, isActive: true, countries: [],
-                configurations: { proxyClientConcurrency: true, rotatorType: 'validation', version: 2 } } }),
+        body: { name: `${TEST_TARGET_NAME}_p`, isActive: true, countries: TEST_COUNTRIES,
+                configurations: TEST_CONFIGURATIONS } }),
     http(i++, 'activate_target', 'put', '{{variables.link_api_url}}/api/v1/targets/activate/{{outputs.create_target_v1.responseBody.id}}',
       { headers: { 'Content-Type': 'application/json' }, body: {} }),
 
@@ -142,25 +152,24 @@ async function main() {
     http(i++, 'bullmq_waiting_jobs', 'get', '{{variables.link_api_url}}/api/v1/bullMQ/getWaitingJobs', {}),
 
     // ════════════════════════════════════════════════════════════════════════
-    // SECTION 6 — Monitoring
-    // ════════════════════════════════════════════════════════════════════════
-    http(i++, 'monitoring_data',         'get', '{{variables.link_monitoring_url}}/api/monitoring/data',         { soft: true }),
-    http(i++, 'monitoring_ingest_queue', 'get', '{{variables.link_monitoring_url}}/api/monitoring/ingest-queue', { soft: true }),
-
-    // ════════════════════════════════════════════════════════════════════════
-    // SECTION 7 — CDC Simulation + Redis sorted-set verification
+    // SECTION 6 — CDC Simulation + Redis sorted-set verification
     // Each CDC op: simulate → wait briefly (inline in timeout) → verify Redis
     // ════════════════════════════════════════════════════════════════════════
+
+    pg(i++, 'create_proxy_in_db', 'execute',
+      `INSERT INTO proxies (id, protocol, host, port, url, api_location, source, timezone, tenant_id, provider_id, list_id)
+       VALUES ('192.0.2.1:8080', 'http', '192.0.2.1', 8080, 'http://192.0.2.1:8080', '${TEST_COUNTRIES[0]}', 'integration-flow', 'America/New_York',
+               '{{outputs.create_tenant.responseBody.id}}', '{{outputs.create_provider.responseBody.id}}', '{{outputs.create_provider_list.responseBody.id}}')`),
 
     // --- 8a. CDC CREATE ---
     http(i++, 'cdc_target_create', 'post', '{{variables.link_sync_url}}/debug/cdc',
       { headers: { 'Content-Type': 'application/json' },
         body: { topic: 'targets', message: { key: '{{outputs.create_target_v1.responseBody.id}}', value: cdcValue('c') } },
-        expect: { statusCode: 200 }, timeout: 20, soft: true }),
+        expect: { statusCode: 201 }, timeout: 20, soft: true }),
 
-    // After CREATE → verify a Redis key matching the target ID now exists
+    // After CREATE → verify the pool keys of the tenant and domain now exist
     redis(i++, 'redis_verify_pool_created',
-      'keys', { pattern: '*{{outputs.create_target_v1.responseBody.id}}*' },
+      'keys', { pattern: POOL_KEYS_PATTERN },
       { expect: { minKeys: 1 }, soft: true }),
 
     // Also check via v2 API (proxy pool endpoint)
@@ -172,55 +181,55 @@ async function main() {
     http(i++, 'cdc_target_update', 'post', '{{variables.link_sync_url}}/debug/cdc',
       { headers: { 'Content-Type': 'application/json' },
         body: { topic: 'targets', message: { key: '{{outputs.create_target_v1.responseBody.id}}', value: cdcValue('u', { name: `${TEST_TARGET_NAME}_cdc_updated` }) } },
-        expect: { statusCode: 200 }, timeout: 20, soft: true }),
+        expect: { statusCode: 201 }, timeout: 20, soft: true }),
 
     // After UPDATE → key should still exist
     redis(i++, 'redis_verify_pool_after_update',
-      'keys', { pattern: '*{{outputs.create_target_v1.responseBody.id}}*' },
-      { expect: { minKeys: 0 }, soft: true }),  // minKeys 0 = informational only
+      'keys', { pattern: POOL_KEYS_PATTERN },
+      { expect: { minKeys: 1 }, soft: true }),
 
     // --- 8c. CDC DELETE ---
     http(i++, 'cdc_target_delete', 'post', '{{variables.link_sync_url}}/debug/cdc',
       { headers: { 'Content-Type': 'application/json' },
         body: { topic: 'targets', message: { key: '{{outputs.create_target_v1.responseBody.id}}', value: cdcValue('d') } },
-        expect: { statusCode: 200 }, timeout: 20, soft: true }),
+        expect: { statusCode: 201 }, timeout: 20, soft: true }),
 
-    // After DELETE → Redis key should be gone (or count dropped)
+    // After DELETE → the pool keys should be gone
     redis(i++, 'redis_verify_pool_deleted',
-      'keys', { pattern: '*{{outputs.create_target_v1.responseBody.id}}*' },
-      { expect: { minKeys: 0 }, soft: true }),
+      'keys', { pattern: POOL_KEYS_PATTERN },
+      { expect: { maxCount: 0 }, soft: true }),
 
     // ════════════════════════════════════════════════════════════════════════
-    // SECTION 8 — Link-enrichment
+    // SECTION 7 — Link-enrichment
     // ════════════════════════════════════════════════════════════════════════
     http(i++, 'enrich_validate_proxies', 'post', '{{variables.link_enrich_url}}/validation/proxies',
       { headers: { 'Content-Type': 'application/json' },
         body: { proxies: [{ host: '1.2.3.4', port: 8080, protocol: 'http' }] },
-        soft: true }),
+        expect: { statusCode: 201 }, soft: true }),
 
     // ════════════════════════════════════════════════════════════════════════
-    // SECTION 9 — Data-link-tunnel (Rust, port 8080)
+    // SECTION 8 — Data-link-tunnel (Rust, port 8080)
     // ════════════════════════════════════════════════════════════════════════
-    http(i++, 'data_tunnel_get_proxy', 'get', '{{variables.data_tunnel_url}}/api/proxy?sessionId=integration-test-session',
-      { soft: true }),
+    http(i++, 'data_tunnel_unknown_session', 'get', '{{variables.data_tunnel_url}}/api/proxy?sessionId=integration-test-session',
+      { expect: { statusCode: 404 }, soft: true }),
 
     // ════════════════════════════════════════════════════════════════════════
-    // SECTION 10 — Black-widow scraper (HTTP app, port 3005)
+    // SECTION 9 — Black-widow API (port 3000)
     // ════════════════════════════════════════════════════════════════════════
     http(i++, 'black_widow_readiness', 'get', '{{variables.black_widow_url}}/api/health/readiness', { soft: true }),
 
     // ════════════════════════════════════════════════════════════════════════
-    // SECTION 11 — CLEANUP (all continueOnFailure — leave no traces)
+    // SECTION 10 — CLEANUP (all continueOnFailure — leave no traces)
     // ════════════════════════════════════════════════════════════════════════
     http(i++, 'delete_target_v1', 'delete',
       '{{variables.link_api_url}}/api/v1/targets/{{outputs.create_target_v1.responseBody.id}}',
       { expect: { statusCode: 200 }, soft: true }),
 
-    pg(i++, 'cleanup_provider_from_db', 'execute',
-      `DELETE FROM proxy_providers WHERE id = '{{outputs.create_provider.responseBody.id}}'`),
-
     pg(i++, 'cleanup_tenant_from_db', 'execute',
       `DELETE FROM tenants WHERE id = '{{outputs.create_tenant.responseBody.id}}'`),
+
+    pg(i++, 'cleanup_provider_from_db', 'execute',
+      `DELETE FROM proxy_providers WHERE id = '{{outputs.create_provider.responseBody.id}}'`),
   ];
 
   // ── Create flow ─────────────────────────────────────────────────────────────
@@ -230,19 +239,18 @@ async function main() {
       name: FLOW_NAME,
       description:
         'Full end-to-end integration across ALL link-* services. ' +
-        'Covers every controller: tenants, targets, providers, proxies, bullmq, monitoring, ' +
+        'Covers every controller: tenants, targets, providers, proxies, bullmq, ' +
         'CDC (create/update/delete) with Redis sorted-set verification, enrichment, data-tunnel, black-widow. ' +
         'All created records are deleted at the end — no traces left.',
       env: 'local',
       tags: ['integration', 'full', 'cdc', 'redis', 'all-services'],
       variables: {
-        link_api_url:        'http://localhost:3001',
-        link_sync_url:       'http://localhost:3009',
-        link_enrich_url:     'http://localhost:3003',
-        link_monitoring_url: 'http://localhost:3010',
-        link_results_url:    'http://localhost:3011',
-        data_tunnel_url:     'http://localhost:8080',
-        black_widow_url:     'http://localhost:3005',
+        link_api_url:        'http://link-api:3000',
+        link_sync_url:       'http://link-synchronizer:3000/api',
+        link_enrich_url:     'http://link-enrichment:3000/api',
+        link_results_url:    'http://link-results:3000',
+        data_tunnel_url:     'http://data-link-tunnel:8080',
+        black_widow_url:     'http://black-widow-api:3000',
         target_domain:       TEST_TARGET_DOMAIN,
       },
       commands: {
@@ -264,12 +272,11 @@ async function main() {
     create_target_v1: '3 — Target CRUD',
     get_proxies: '4 — Proxies (read)',
     bullmq_active_jobs: '5 — BullMQ',
-    monitoring_data: '6 — Monitoring',
-    cdc_target_create: '7 — CDC + Redis',
-    enrich_validate_proxies: '8 — Enrichment',
-    data_tunnel_get_proxy: '9 — Data Tunnel',
-    black_widow_readiness: '10 — Black Widow',
-    delete_target_v1: '11 — CLEANUP',
+    cdc_target_create: '6 — CDC + Redis',
+    enrich_validate_proxies: '7 — Enrichment',
+    data_tunnel_unknown_session: '8 — Data Tunnel',
+    black_widow_readiness: '9 — Black Widow',
+    delete_target_v1: '10 — CLEANUP',
   };
   cmds.forEach((c) => {
     const section = Object.entries(sections).find(([k]) => c.name.startsWith(k.split('_')[0]) && sections[c.name]);
